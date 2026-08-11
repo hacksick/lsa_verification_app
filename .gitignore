@@ -33,6 +33,10 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local presentation builds and rendered verification artifacts
+/tmp/
+/output/
+
 # Symbolication related
 app.*.symbols
 

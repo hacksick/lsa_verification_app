@@ -24,6 +24,13 @@ class VerificationController extends ChangeNotifier {
 
   void resetHesitation() => _frictionTimer?.cancel();
 
+  void resetVerification() {
+    _frictionTimer?.cancel();
+    frictionLogged = false;
+    state = const VerificationState();
+    notifyListeners();
+  }
+
   Future<void> submit({
     required String predecessorId,
     required String lsaId,

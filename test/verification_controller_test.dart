@@ -11,6 +11,13 @@ class RecordingApi implements ComplianceApi {
   }
 }
 
+class FailingApi implements ComplianceApi {
+  @override
+  Future<void> verify(VerificationRequest request) async {
+    throw const ComplianceException('Data Quarantined – Compliance Failure');
+  }
+}
+
 void main() {
   test('missing lineage is quarantined without a network call', () async {
     final api = RecordingApi();
@@ -33,6 +40,18 @@ void main() {
       consentCode: 'PCC-2026-9901',
     );
     expect(controller.state.status, VerificationStatus.success);
+    controller.dispose();
+  });
+
+  test('API failure locks the submission and quarantines data', () async {
+    final controller = VerificationController(api: FailingApi());
+    await controller.submit(
+      predecessorId: 'PRED-9982-XYZ',
+      lsaId: 'LSA-7049',
+      consentCode: 'PCC-2026-9901',
+    );
+    expect(controller.state.status, VerificationStatus.quarantined);
+    expect(controller.state.submitLocked, isTrue);
     controller.dispose();
   });
 }
